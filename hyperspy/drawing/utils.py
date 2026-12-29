@@ -2063,13 +2063,14 @@ def _create_rect_roi_group(sig_wax, sig_hax, N):
     rects = []
 
     for i in range(N):
-        # create a span that has a unique range
-        rect = hs.roi.RectangularROI(
-            left=i * span_w_width + waxis[0],
-            top=i * span_h_width + haxis[0],
-            right=(i + 1) * span_w_width + waxis[0],
-            bottom=(i + 1) * span_h_width + haxis[0],
+        # Keep ROI order along each axis, even when its coordinates decrease.
+        left, right = sorted(
+            (i * span_w_width + waxis[0], (i + 1) * span_w_width + waxis[0])
         )
+        top, bottom = sorted(
+            (i * span_h_width + haxis[0], (i + 1) * span_h_width + haxis[0])
+        )
+        rect = hs.roi.RectangularROI(left=left, top=top, right=right, bottom=bottom)
 
         rects.append(rect)
 

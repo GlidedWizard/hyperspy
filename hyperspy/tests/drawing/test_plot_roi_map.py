@@ -156,6 +156,28 @@ def test_roi_positioning():
     assert rois[0].right <= rois[1].left and rois[1].right <= rois[2].left
 
 
+@pytest.mark.parametrize(
+    "x_scale, x_bounds",
+    [(2, [(10, 14), (14, 18)]), (-2, [(6, 10), (2, 6)])],
+)
+@pytest.mark.parametrize(
+    "y_scale, y_bounds",
+    [(0.5, [(-3, -2.5), (-2.5, -2)]), (-0.5, [(-3.5, -3), (-4, -3.5)])],
+)
+def test_rectangular_roi_positioning(x_scale, x_bounds, y_scale, y_bounds):
+    s = hs.signals.Signal2D(np.zeros((2, 5, 9)))
+    x, y = s.axes_manager.signal_axes
+    x.offset, x.scale = 10, x_scale
+    y.offset, y.scale = -3, y_scale
+
+    rois, _ = plot_roi_map(s, 2)
+
+    assert len(rois) == 2
+    for roi, horizontal, vertical in zip(rois, x_bounds, y_bounds):
+        assert (roi.left, roi.right) == pytest.approx(horizontal)
+        assert (roi.top, roi.bottom) == pytest.approx(vertical)
+
+
 @pytest.mark.parametrize("nrois", [1, 2, 3])
 def test_navigator(test_signal, nrois):
     rois, roi_sums = plot_roi_map(test_signal, nrois)

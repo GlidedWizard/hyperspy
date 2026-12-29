@@ -117,7 +117,8 @@ def test_rectangular_roi_set_bounds_keeps_existing_behavior():
     assert not changes
 
     roi.right = 8
-    assert changes == [(1, 8, 2, 6)]
+    assert len(changes) == 1
+    assert changes[0] == pytest.approx((1, 8, 2, 6))
 
 
 @lazifyTestClass
