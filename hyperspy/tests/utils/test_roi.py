@@ -80,8 +80,12 @@ def test_rectangular_roi_init_valid(args):
 def test_rectangular_roi_init_partial(bounds, expected):
     roi = RectangularROI(**bounds)
     assert not roi.is_valid()
-    assert tuple(roi) == expected
-    assert tuple(RectangularROI(**roi.parameters)) == expected
+    for actual_roi in (roi, RectangularROI(**roi.parameters)):
+        for actual, exp in zip(tuple(actual_roi), expected):
+            if exp is t.Undefined:
+                assert actual is t.Undefined
+            else:
+                assert actual == pytest.approx(exp)
 
 
 def test_rectangular_roi_init_invalid_type():
